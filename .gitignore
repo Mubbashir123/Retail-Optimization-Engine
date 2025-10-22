@@ -1,2 +1,7 @@
 node_modules
 .env
+# AI Service (Python)
+/AI-service/data/
+/AI-service/__pycache__/
+/AI-service/venv/
+/AI-service/.ipynb_checkpoints/

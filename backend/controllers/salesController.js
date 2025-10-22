@@ -14,8 +14,20 @@ const createSale = async (req, res) => {
     if (product.inventory < quantitySold) {
       return res.status(400).json({ message: 'Not enough inventory in stock' });
     }
-    // we need to remove this (if/else)logic and prepare a ML model for that
+
+  
     product.inventory -= quantitySold;
+
+  
+    const highInventoryThreshold = 100;
+    const lowInventoryThreshold = 20;
+
+    if (product.inventory > highInventoryThreshold) {
+      product.price *= 0.98; // Decrease price by 2%
+    } else if (product.inventory < lowInventoryThreshold) {
+      product.price *= 1.05; // Increase price by 5%
+    }
+  
     await product.save();
 
     const sale = new Sales({
@@ -26,9 +38,10 @@ const createSale = async (req, res) => {
 
     const createdSale = await sale.save();
 
-    res.status(201).json({ 
-      message: 'Sale recorded successfully', 
-      saleRecord: createdSale 
+    res.status(201).json({
+      message: 'Sale recorded and price updated successfully',
+      saleRecord: createdSale,
+      updatedProduct: product
     });
 
   } catch (error) {
